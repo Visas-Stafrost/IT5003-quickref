@@ -1,0 +1,207 @@
+\documentclass[10pt,a4paper]{ctexart}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{xcolor}
+
+\hypersetup{hidelinks}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.15em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{T}[1]{>{\ttfamily\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\warn}[1]{\textcolor{red!70!black}{#1}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE Python 容器与函数速查}\\[0.3em]
+\end{center}
+
+\section*{1. 选什么容器}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{3.2cm} Y Y}
+\toprule
+场景 & 推荐容器 & 原因 \\
+\midrule
+顺序存储、排序 & \code{list} & \code{a[i]} 快；\code{append}/\code{pop()} 常用 \\
+栈 stack & \code{list} & \code{append()} 入栈，\code{pop()} 出栈 \\
+队列 queue / BFS & \code{deque} & \code{popleft()} 是 \code{O(1)} \\
+最小值先出 & \code{heapq} + \code{list} & \code{heappush}/\code{heappop} 是 \code{O(log n)} \\
+判重、访问标记 & \code{set} & \code{in}、\code{add} 平均 \code{O(1)} \\
+映射、计数、邻接表 & \code{dict} / \code{defaultdict} & 查找、插入平均 \code{O(1)} \\
+频次统计 & \code{Counter} & 直接统计出现次数 \\
+\bottomrule
+\end{tabularx}
+
+\section*{2. \texttt{list}}
+
+\textbf{初始化：}\code{a = []}，\code{a = [1, 2, 3]}，\code{a = list(range(n))}
+
+\begin{tabularx}{\textwidth}{T{4.2cm} T{4.3cm} Y}
+\toprule
+写法 & 复杂度 & 说明 \\
+\midrule
+\code{a.append(x)} & \code{O(1)} 均摊 & 尾部插入 \\
+\code{x = a.pop()} & \code{O(1)} & 弹出（尾部删除并返回）\\
+\code{a.insert(i, x)} & \code{O(n)} & 在下标 \code{i} 前插入 \\
+\code{x = a.pop(i)} & \code{O(n)} & 删除下标 \code{i} 处元素 \\
+\code{a.remove(x)} & \code{O(n)} & 删除第一个值为 \code{x} 的元素 \\
+\code{a.sort()} & \code{O(n log n)} & 原地升序排序 \\
+\code{a.sort(reverse=True)} & \code{O(n log n)} & 原地降序排序 \\
+\code{a.reverse()} & \code{O(n)} & 原地反转 \\
+\code{b = sorted(a)} & \code{O(n log n)} & 返回新列表，不改原列表 \\
+\code{a.extend(b)} & \code{O(len(b))} & 把 \code{b} 的元素接到后面 \\
+\code{x = a[i]} & \code{O(1)} & 随机访问 \\
+\code{x in a} & \code{O(n)} & 顺序查找 \\
+\code{len(a)} & \code{O(1)} & 长度 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 栈：\code{stack.append(x)}，\code{x = stack.pop()}
+\item 遍历下标：\code{for i in range(len(a)):}
+\end{itemize}
+
+\newpage
+
+\section*{3. \texttt{deque}}
+
+\textbf{导入：}\code{from collections import deque}\\
+\textbf{初始化：}\code{q = deque()}，\code{q = deque([1, 2, 3])}
+
+\begin{tabularx}{\textwidth}{T{4.2cm} T{4.3cm} Y}
+\toprule
+写法 & 复杂度 & 说明 \\
+\midrule
+\code{q.append(x)} & \code{O(1)} & 右端入队 \\
+\code{q.appendleft(x)} & \code{O(1)} & 左端插入 \\
+\code{x = q.pop()} & \code{O(1)} & 右端弹出 \\
+\code{x = q.popleft()} & \code{O(1)} & 左端弹出 \\
+\code{q[0]} & \code{O(1)} & 队头 \\
+\code{q[-1]} & \code{O(1)} & 队尾 \\
+\code{len(q)} & \code{O(1)} & 长度 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 队列：\code{q.append(x)}，\code{x = q.popleft()}
+\end{itemize}
+
+\section*{4. \texttt{heapq}}
+
+\textbf{导入：}\code{import heapq}\\
+\textbf{初始化：}\code{h = []}
+
+\begin{tabularx}{\textwidth}{T{5.2cm} T{3.8cm} Y}
+\toprule
+写法 & 复杂度 & 说明 \\
+\midrule
+\code{heapq.heappush(h, x)} & \code{O(log n)} & 插入元素 \\
+\code{x = heapq.heappop(h)} & \code{O(log n)} & 弹出最小元素 \\
+\code{x = heapq.heappushpop(h, x)} & \code{O(log n)} & 先压后弹 \\
+\code{x = heapq.heapreplace(h, x)} & \code{O(log n)} & 先弹后压，堆不能为空 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 最小堆：\code{heapq.heappush(h, x)}，\code{x = heapq.heappop(h)}
+\item 最大堆：\code{heapq.heappush(h, -x)}，取出后 \code{x = -heapq.heappop(h)}
+\end{itemize}
+
+\section*{5. \texttt{set}}
+
+\textbf{初始化：}\code{s = set()}，\code{s = {1, 2, 3}}
+
+\begin{tabularx}{\textwidth}{T{4.2cm} T{4.3cm} Y}
+\toprule
+写法 & 平均复杂度 & 说明 \\
+\midrule
+\code{s.add(x)} & \code{O(1)} & 插入元素 \\
+\code{s.remove(x)} & \code{O(1)} & 删除；不存在会报错 \\
+\code{s.discard(x)} & \code{O(1)} & 删除；不存在也不报错 \\
+\code{x in s} & \code{O(1)} & 成员测试 \\
+\code{len(s)} & \code{O(1)} & 长度 \\
+\code{s.clear()} & \code{O(n)} & 清空 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 去重：\code{seen = set()}
+\item 访问标记：\code{if v not in visited: visited.add(v)}
+\item 判重：\code{if x in s:}
+\end{itemize}
+
+\section*{6. \texttt{dict}}
+
+\textbf{初始化：}\code{d = \{\}}，\code{d = \{"a": 1, "b": 2\}}
+
+\begin{tabularx}{\textwidth}{T{4.8cm} T{3.7cm} Y}
+\toprule
+写法 & 平均复杂度 & 说明 \\
+\midrule
+\code{d[key] = value} & \code{O(1)} & 插入或修改 \\
+\code{value = d[key]} & \code{O(1)} & 读取； \\
+\code{x = d.pop(key)} & \code{O(1)} & 删除并返回；\\
+\code{key in d} & \code{O(1)} & 判断键是否存在 \\
+\code{d.keys()} & \code{O(1)} 遍历用 & 所有键 \\
+\code{d.values()} & \code{O(1)} 遍历用 & 所有值 \\
+\code{d.items()} & \code{O(1)} 遍历用 & 所有键值对 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 计数：\code{d[x] = d.get(x, 0) + 1}
+\item 遍历键值对：\code{for key, value in d.items():}
+\item 邻接表：\code{graph[u].append(v)} 常配合 \code{defaultdict(list)}
+\item \code{key in d} 判断的是键，不是值
+\end{itemize}
+
+\section*{7. \texttt{defaultdict}}
+
+\textbf{导入：}\code{from collections import defaultdict}
+
+\begin{tabularx}{\textwidth}{T{4.8cm} Y}
+\toprule
+写法 & 用途 \\
+\midrule
+\code{d = defaultdict(int)} & 默认值是 \code{0}，适合计数 \\
+\code{d = defaultdict(list)} & 默认值是空列表，适合邻接表、分组 \\
+\code{d = defaultdict(set)} & 默认值是空集合，适合去重分组 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 计数：\code{cnt = defaultdict(int)}，\code{cnt[x] += 1}
+\item 分组：\code{groups[key].append(value)}
+\item 建图：\code{graph[u].append(v)}
+\end{itemize}
+
+\section*{8. \texttt{Counter}}
+
+\textbf{导入：}\code{from collections import Counter}
+
+\begin{tabularx}{\textwidth}{T{5.2cm} Y}
+\toprule
+写法 & 用途 \\
+\midrule
+\code{cnt = Counter(a)} & 统计序列 \code{a} 中每个元素出现次数 \\
+\code{cnt[x]} & 读取元素 \code{x} 的频次，不存在时是 \code{0} \\
+\code{cnt.most\_common()} & 按频次从高到低返回列表 \\
+\code{cnt.most\_common(1)} & 取出现次数最多的前 1 个 \\
+\bottomrule
+\end{tabularx}
+
+\begin{itemize}
+\item 字符串计数：\code{cnt = Counter(s)}
+\item 取最高频元素：\code{item, freq = cnt.most\_common(1)[0]}
+\end{itemize}
+
+
+\end{document}

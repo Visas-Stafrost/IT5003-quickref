@@ -1,0 +1,242 @@
+\documentclass[10pt,a4paper]{ctexart}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\hypersetup{hidelinks}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.15em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{T}[1]{>{\ttfamily\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\warn}[1]{\textcolor{red!70!black}{#1}}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!35},
+  showstringspaces=false,
+  aboveskip=0.45em,
+  belowskip=0.45em,
+  xleftmargin=0.4em,
+  xrightmargin=0.4em
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE 排序算法速查}\\[0.3em]
+{\small 面向代码改错：标准写法、复杂度、常错点}
+\end{center}
+
+\section*{1. 改错总清单}
+
+\begin{itemize}
+\item 先看循环边界：\code{range(n - 1)}、\code{range(i + 1, n)}、\code{while j >= 0}
+\item 先看交换顺序：\code{a[i], a[j] = a[j], a[i]}
+\item Merge Sort 常错在切分、递归基、合并后剩余元素没补上
+\item Quick Sort 常错在 partition 边界、递归区间、pivot 位置
+\item Counting Sort 常错在 \code{k + 1}、计数数组大小、元素范围不是 \code{0..k}
+\item 改错时顺手核对复杂度，复杂度不对通常代码也有问题
+\end{itemize}
+
+\section*{2. 排序总表}
+
+\begin{tabularx}{\textwidth}{>{\bfseries}p{2.5cm} p{2.6cm} p{2.3cm} p{1.8cm} Y}
+\toprule
+算法 & 时间复杂度 & 空间复杂度 & 稳定性 & 备注 \\
+\midrule
+Bubble Sort & $O(n^2)$ & $O(1)$ & 稳定 & 相邻交换 \\
+Selection Sort & $O(n^2)$ & $O(1)$ & 不稳定 & 每轮选最小值 \\
+Insertion Sort & $O(n^2)$ & $O(1)$ & 稳定 & 近乎有序时表现更好 \\
+Merge Sort & $O(n \log n)$ & $O(n)$ & 稳定 & 分治、最稳 \\
+Quick Sort & 平均 $O(n \log n)$，最坏 $O(n^2)$ & $O(\log n)$ 递归栈 & 不稳定 & pivot 很关键 \\
+Counting Sort & $O(n + k)$ & $O(n + k)$ & 可稳定 & 只适合整数范围小 \\
+\bottomrule
+\end{tabularx}
+
+\section*{3. Bubble Sort}
+
+\textbf{思路：}每一轮把当前最大值“冒”到右边。
+
+\begin{lstlisting}
+def bubble_sort(a):
+    n = len(a)
+    for end in range(n - 1, 0, -1):
+        swapped = False
+        for i in range(end):
+            if a[i] > a[i + 1]:
+                a[i], a[i + 1] = a[i + 1], a[i]
+                swapped = True
+        if not swapped:
+            break
+    return a
+\end{lstlisting}
+
+\textbf{高频错点：}
+\begin{itemize}
+\item 内层循环是 \code{range(end)}，因为会访问 \code{a[i + 1]}
+\item 比较相邻元素，不是 \code{a[i]} 和 \code{a[end]}
+\item 若写了提前结束优化，别忘了每轮先 \code{swapped = False}
+\end{itemize}
+
+\section*{4. Selection Sort}
+
+\textbf{思路：}第 \code{i} 轮在 \code{i..n-1} 中找最小值，放到 \code{i}。
+
+\begin{lstlisting}
+def selection_sort(a):
+    n = len(a)
+    for i in range(n - 1):
+        min_idx = i
+        for j in range(i + 1, n):
+            if a[j] < a[min_idx]:
+                min_idx = j
+        a[i], a[min_idx] = a[min_idx], a[i]
+    return a
+\end{lstlisting}
+
+\textbf{高频错点：}
+\begin{itemize}
+\item \code{min_idx = i} 每轮都要重新初始化
+\item 内层从 \code{i + 1} 开始，不是从 \code{0} 开始
+\item 交换的是 \code{i} 和 \code{min_idx}，不是 \code{i} 和 \code{j}
+\end{itemize}
+
+\section*{5. Insertion Sort}
+
+\textbf{思路：}把 \code{a[i]} 插入到左边已经有序的部分。
+
+\begin{lstlisting}
+def insertion_sort(a):
+    n = len(a)
+    for i in range(1, n):
+        key = a[i]
+        j = i - 1
+        while j >= 0 and a[j] > key:
+            a[j + 1] = a[j]
+            j -= 1
+        a[j + 1] = key
+    return a
+\end{lstlisting}
+
+\textbf{高频错点：}
+\begin{itemize}
+\item \code{while} 里先移动元素，循环后再把 \code{key} 放到 \code{j + 1}
+\item 条件是 \code{j >= 0}，不是 \code{j > 0}
+\item \code{key} 要先保存，不然会被覆盖
+\end{itemize}
+\newpage
+\section*{6. Merge Sort}
+
+\textbf{思路：}先递归排左右两半，再把两个有序数组合并。
+
+\begin{lstlisting}
+def merge_sort(a):
+    if len(a) <= 1:
+        return a
+
+    mid = len(a) // 2
+    left = merge_sort(a[:mid])
+    right = merge_sort(a[mid:])
+    return merge(left, right)
+
+
+def merge(left, right):
+    res = []
+    i = 0
+    j = 0
+
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            res.append(left[i])
+            i += 1
+        else:
+            res.append(right[j])
+            j += 1
+
+    while i < len(left):
+        res.append(left[i])
+        i += 1
+
+    while j < len(right):
+        res.append(right[j])
+        j += 1
+
+    return res
+\end{lstlisting}
+
+\textbf{高频错点：}
+\begin{itemize}
+\item 递归基必须有：\code{if len(a) <= 1: return a}
+\item 中点常写 \code{len(a) // 2}，别写成普通除法
+\item 主循环结束后，左右两边剩余元素都要补上
+\item 若想保持稳定，合并时写 \code{<=}，不要写 \code{<}
+\end{itemize}
+
+\newpage
+
+\section*{7. Quick Sort}
+
+\textbf{思路：}选一个 pivot，partition 后让左边都不大于 pivot，右边都大于 pivot。
+
+\begin{lstlisting}
+import random
+
+
+def quick_sort(a):
+    quick_sort_range(a, 0, len(a) - 1)
+    return a
+
+
+def quick_sort_range(a, l, r):
+    if l >= r:
+        return
+
+    p = partition(a, l, r)
+    quick_sort_range(a, l, p - 1)
+    quick_sort_range(a, p + 1, r)
+
+
+def partition(a, l, r):
+    pivot_idx = random.randint(l, r)
+    a[pivot_idx], a[r] = a[r], a[pivot_idx]
+    pivot = a[r]
+
+    i = l
+    for j in range(l, r):
+        if a[j] <= pivot:
+            a[i], a[j] = a[j], a[i]
+            i += 1
+
+    a[i], a[r] = a[r], a[i]
+    return i
+\end{lstlisting}
+
+\textbf{高频错点：}
+\begin{itemize}
+\item 递归区间是 \code{l..p-1} 和 \code{p+1..r}，不要把 \code{p} 再递归进去
+\item \code{for j in range(l, r)}，因为 \code{a[r]} 已经是 pivot
+\item 最后一定要把 pivot 放回 \code{i}
+\item \code{if l >= r: return} 是递归基
+\end{itemize}
+
+\textbf{一句话记忆：}
+\begin{itemize}
+\item \code{i} 指向“下一个该放小元素的位置”
+\item \code{j} 负责扫描
+\end{itemize}
+
+
+\end{document}

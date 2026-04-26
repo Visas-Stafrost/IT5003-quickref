@@ -1,0 +1,250 @@
+\documentclass[10pt,a4paper]{ctexart}
+\usepackage[margin=1.6cm]{geometry}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\hypersetup{hidelinks}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.35em}
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.15em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  commentstyle=\ttfamily\color{black!65},
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{black!35},
+  showstringspaces=false,
+  aboveskip=0.45em,
+  belowskip=0.45em,
+  xleftmargin=0.4em,
+  xrightmargin=0.4em
+}
+
+\begin{document}
+
+\begin{center}
+{\LARGE 线性结构速查}\\[0.3em]
+\end{center}
+
+\section*{1. Stack ADT}
+
+\textbf{后进先出 LIFO。}
+
+\begin{lstlisting}
+def push(stack, x):
+    # 入栈：把元素加到尾部
+    stack.append(x)
+
+
+def pop_stack(stack):
+    # 出栈：弹出尾部元素
+    return stack.pop()
+
+
+def top(stack):
+    # 栈顶就是最后一个元素
+    return stack[-1]
+\end{lstlisting}
+
+\begin{itemize}
+\item Python 里最常用 \code{list} 当栈
+\item 入栈 \code{append}，出栈 \code{pop()}
+\item 栈空时别直接 \code{pop()} 或 \code{stack[-1]}
+\end{itemize}
+
+\section*{2. Queue ADT}
+
+\textbf{先进先出 FIFO。}
+
+\begin{lstlisting}
+from collections import deque
+
+
+def enqueue(q, x):
+    # 入队：从右边进入
+    q.append(x)
+
+
+def dequeue(q):
+    # 出队：从左边出去
+    return q.popleft()
+
+
+def front(q):
+    # 队头是最早进入的元素
+    return q[0]
+\end{lstlisting}
+
+\begin{itemize}
+\item Python 里队列用 \code{deque}
+\item 别用 \code{list.pop(0)}，那是 $O(n)$
+\item 队空时别直接 \code{popleft()} 或 \code{q[0]}
+\end{itemize}
+
+\newpage
+
+\section*{3. 单链表结点 SLL}
+
+\begin{lstlisting}
+class Node:
+    def __init__(self, val):
+        self.val = val
+        # next 指向下一个结点
+        self.next = None
+\end{lstlisting}
+
+\begin{itemize}
+\item 单链表每个结点只知道下一个结点
+\item 头指针常叫 \code{head}
+\item 链表尾结点满足 \code{node.next is None}
+\end{itemize}
+
+\section*{4. 遍历链表}
+
+\begin{lstlisting}
+def traverse(head):
+    cur = head
+
+    while cur is not None:
+        # 这里可以处理 cur.val
+        print(cur.val)
+        cur = cur.next
+\end{lstlisting}
+
+\begin{itemize}
+\item 遍历变量常叫 \code{cur}
+\item 每轮最后别忘了 \code{cur = cur.next}
+\item 循环条件是 \code{cur is not None}
+\end{itemize}
+
+\section*{5. 查找}
+
+\begin{lstlisting}
+def search(head, target):
+    cur = head
+
+    while cur is not None:
+        if cur.val == target:
+            return cur
+        cur = cur.next
+
+    return None
+\end{lstlisting}
+
+\begin{itemize}
+\item 没找到时返回 \code{None}
+\item 比较的是 \code{cur.val}，不是 \code{cur.next}
+\end{itemize}
+\newpage
+\section*{6. 头插}
+
+\begin{lstlisting}
+def insert_head(head, x):
+    node = Node(x)
+    # 新结点指向原头结点
+    node.next = head
+    # 新结点成为新的头
+    return node
+\end{lstlisting}
+
+\begin{itemize}
+\item 头插最简单，因为不用找前驱
+\item 常错点：改完后要返回新头结点
+\end{itemize}
+
+\section*{7. 尾插}
+
+\begin{lstlisting}
+def insert_tail(head, x):
+    node = Node(x)
+
+    if head is None:
+        # 空链表时，新结点直接就是头
+        return node
+
+    cur = head
+    while cur.next is not None:
+        cur = cur.next
+
+    # 走到尾结点后接上新结点
+    cur.next = node
+    return head
+\end{lstlisting}
+
+\begin{itemize}
+\item 空链表是特殊情况
+\item 循环条件是 \code{while cur.next is not None}
+\item 尾插后返回的还是原来的 \code{head}
+\end{itemize}
+
+\newpage
+
+\section*{8. 删除第一个值为 x 的结点}
+
+\begin{lstlisting}
+def delete_value(head, x):
+    if head is None:
+        return None
+
+    if head.val == x:
+        # 删头结点：直接返回下一个结点
+        return head.next
+
+    prev = head
+    cur = head.next
+
+    while cur is not None:
+        if cur.val == x:
+            # 跳过当前结点
+            prev.next = cur.next
+            return head
+        prev = cur
+        cur = cur.next
+
+    return head
+\end{lstlisting}
+
+\begin{itemize}
+\item 删头结点要单独处理
+\item 删除中间结点本质是改 \code{prev.next}
+\item 删除后一般直接返回，不必继续走
+\end{itemize}
+
+\section*{9. 反转链表}
+
+\begin{lstlisting}
+def reverse_list(head):
+    prev = None
+    cur = head
+
+    while cur is not None:
+        # 先保存后继，避免链断掉
+        nxt = cur.next
+        # 当前指针反向
+        cur.next = prev
+        # prev 和 cur 一起往前推
+        prev = cur
+        cur = nxt
+
+    # prev 最后会停在新头结点
+    return prev
+\end{lstlisting}
+
+\begin{itemize}
+\item 一定先存 \code{nxt = cur.next}
+\item 返回的是 \code{prev}，不是原来的 \code{head}
+\end{itemize}
+
+\end{document}
